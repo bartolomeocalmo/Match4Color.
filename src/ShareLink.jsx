@@ -24,7 +24,7 @@ export default function ShareLink({ baseColor, garment, style }) {
   };
 
   return (
-    <div class="button-save-cond">
+    <div className="button-save-cond">
       <div
         className="share-link"
         style={{

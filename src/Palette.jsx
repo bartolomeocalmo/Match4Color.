@@ -1,47 +1,63 @@
+import React from "react";
 import { getContrast } from "./utils";
-import { useEffect, useState } from "react";
 
-export default function Palette({ palette, loading }) {
-  const [show, setShow] = useState([]);
+function Palette({
+  paletteByGarment,
+  selectedColors,
+  setSelectedColors,
+  loading,
+}) {
+  if (loading) return <p>Caricamento combinazioni...</p>;
+  if (!paletteByGarment || Object.keys(paletteByGarment).length === 0)
+    return null;
 
-  useEffect(() => {
-    if (!loading && palette.length > 0) {
-      setShow([]);
-      palette.forEach((color, i) => {
-        setTimeout(() => {
-          setShow((prev) => [...prev, color]);
-        }, i * 100);
-      });
-    }
-  }, [palette, loading]);
+  const handleColorClick = (garment, color) => {
+    setSelectedColors((prev) => {
+      const current = prev[garment] || [];
+      let updated;
+      if (current.includes(color)) {
+        updated = current.filter((c) => c !== color); // rimuove se già selezionato
+      } else {
+        updated = [...current, color]; // aggiunge altrimenti
+      }
+      return { ...prev, [garment]: updated };
+    });
+  };
 
   return (
-    <div className="results-wrapper">
-      <h3>Abbinamenti consigliati</h3>
-      <div
-        id="results"
-        style={{
-          display: "flex",
-          gap: "15px",
-          flexWrap: "wrap",
-          marginTop: "10px",
-        }}
-      >
-        {loading
-          ? Array(4)
-              .fill(0)
-              .map((_, i) => <div key={i} className="color-card shimmer"></div>)
-          : show.map((c) => (
+    <div className="palette">
+      {Object.keys(paletteByGarment).map((garmentKey) => (
+        <div key={garmentKey} className="garment-palette">
+          <h4>{garmentKey.charAt(0).toUpperCase() + garmentKey.slice(1)}</h4>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            {paletteByGarment[garmentKey].map((color) => (
               <div
-                key={c}
-                className="color-card fade-in"
-                style={{ background: c, color: getContrast(c) }}
-                title={c}
+                key={color}
+                onClick={() => handleColorClick(garmentKey, color)}
+                style={{
+                  width: "35px",
+                  height: "35px",
+                  background: color,
+                  border: selectedColors[garmentKey]?.includes(color)
+                    ? "3px solid #000"
+                    : "1px solid #ccc",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: getContrast(color),
+                  fontSize: "0.8rem",
+                  borderRadius: "5px",
+                }}
               >
-                {c}
+                {selectedColors[garmentKey]?.includes(color) ? "✓" : ""}
               </div>
             ))}
-      </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
+
+export default Palette;
